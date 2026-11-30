@@ -355,8 +355,15 @@ class CleanRoute implements RouteInterface
             $replace['%' . $key . '%'] = $this->encode($value, $keepSlash);
         }
 
+        // An identifier that does not match the pattern, for example with a
+        // space, cannot be routed back, so the standard url is used.
+        $url = strtr($this->routes[$routeName]['spec'], $replace);
+        if (!preg_match('(^' . $this->routes[$routeName]['regex'] . '$)', $url)) {
+            return '';
+        }
+
         $this->assembledParams = $this->routes[$routeName]['parts'];
-        return strtr($this->routes[$routeName]['spec'], $replace);
+        return $url;
     }
 
     public function getAssembledParams()

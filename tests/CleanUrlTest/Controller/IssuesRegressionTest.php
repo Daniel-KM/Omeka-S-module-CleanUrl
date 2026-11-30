@@ -306,6 +306,34 @@ class IssuesRegressionTest extends AbstractHttpControllerTestCase
     }
 
     /**
+     * An identifier that does not match the pattern of the route, for example
+     * with a space, cannot be routed back, so the standard url is used.
+     */
+    public function testIdentifierNotMatchingThePatternUsesStandardUrl(): void
+    {
+        $route = (new \ReflectionClass(\CleanUrl\Router\Http\CleanRoute::class))->newInstanceWithoutConstructor();
+        $routes = new \ReflectionProperty($route, 'routes');
+        $routes->setAccessible(true);
+        $routes->setValue($route, [
+            'test-item' => [
+                'regex' => '/s/(?P<site_slug>[a-zA-Z0-9_-]+)/document/(?P<item_identifier>[a-zA-Z0-9][a-zA-Z0-9_-]*)',
+                'spec' => '/s/%site-slug%/document/%item_identifier%',
+                'parts' => ['site-slug', 'item_identifier'],
+                'options' => ['keep_slash' => true],
+            ],
+        ]);
+
+        $assemble = fn (string $identifier): string => $route->assemble(
+            ['site-slug' => 'test', 'item_identifier' => $identifier],
+            ['route_name' => 'test-item']
+        );
+
+        $this->assertSame('/s/test/document/pattern-valid', $assemble('pattern-valid'));
+        // An empty clean url makes the helper use the standard url.
+        $this->assertSame('', $assemble('Ms 104 [cote]'));
+    }
+
+    /**
      * GL #24: $site->url() must not return an empty string with CleanUrl.
      *
      * The "site" route is assembled through the overridden SegmentMain route.
