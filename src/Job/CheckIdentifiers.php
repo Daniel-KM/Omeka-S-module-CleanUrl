@@ -34,11 +34,10 @@ class CheckIdentifiers extends AbstractJob
 
         $handle = fopen($filepath, 'w');
         if (!$handle) {
-            $logger->err(new PsrMessage(
+            throw new \Common\Job\Exception\RuntimeException(
                 'Unable to write the report "{filepath}".', // @translate
                 ['filepath' => $filepath]
-            ));
-            return;
+            );
         }
 
         fwrite($handle, implode("\t", [
